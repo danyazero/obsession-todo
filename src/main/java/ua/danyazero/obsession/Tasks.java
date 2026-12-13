@@ -1,5 +1,6 @@
 package ua.danyazero.obsession;
 
+import ua.danyazero.obsession.api.Load;
 import ua.danyazero.obsession.api.State;
 import ua.danyazero.obsession.api.Text;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
@@ -7,23 +8,29 @@ import ua.danyazero.obsession.api.list.ReactiveList;
 import ua.danyazero.obsession.api.style.*;
 import ua.danyazero.obsession.api.view.ReactiveView;
 
+import java.util.function.Consumer;
+
 import static ua.danyazero.obsession.api.elements.ReactiveElements.div;
 import static ua.danyazero.obsession.api.elements.ReactiveElements.span;
 import static ua.danyazero.obsession.api.style.Css.*;
 
 public class Tasks implements ReactiveComponent {
 
-    @State
-    ReactiveList<Task> tasks = ReactiveList.of(
-            new Task(0, "Create awesome framework", true),
-            new Task(1, "Get a job", false)
-    );
+    ReactiveList<Task> tasks;
+    Consumer<Task> create;
+
     @State int counter;
+
+    public Tasks(ReactiveList<Task> tasks, Consumer<Task> create, int counter) {
+        this.tasks = tasks;
+        this.create = create;
+        this.counter = counter;
+    }
 
     @Override
     public ReactiveView render() {
         return div(it -> it.style(ROOT),
-                new CreateTask(v -> tasks.add(new Task(counter++, v, false))),
+                new CreateTask(v -> create.accept(new Task(counter++, v, false))),
                 div(it -> it.style(LIST),
                         tasks.each(Task::id, TaskRow::new)
                                 .empty(new EmptyTasks("// no active tasks. add one above."))

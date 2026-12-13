@@ -1,16 +1,37 @@
 package ua.danyazero.obsession;
 
-import ua.danyazero.obsession.api.Page;
-import ua.danyazero.obsession.api.Text;
+import ua.danyazero.obsession.api.*;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
+import ua.danyazero.obsession.api.list.ReactiveList;
 import ua.danyazero.obsession.api.style.*;
+import ua.danyazero.obsession.api.view.HeadView;
 import ua.danyazero.obsession.api.view.ReactiveView;
 
+import static ua.danyazero.obsession.api.elements.HeadElements.*;
 import static ua.danyazero.obsession.api.elements.ReactiveElements.*;
 import static ua.danyazero.obsession.api.style.Css.*;
 
-@Page(path = "/", title = "Todo", head = Head.class)
+@Page(path = "/")
 public class Home implements ReactiveComponent {
+
+    @State
+    ReactiveList<Task> tasks;
+
+    @Load
+    void load(TasksService tasksService) {
+        tasks = ReactiveList.copyOf(tasksService.getTasks());
+    }
+
+    @Head
+    HeadView head() {
+        return headOf(
+                title("Todo (" + tasks.size() + ")"),
+                link(it -> it
+                        .rel("stylesheet")
+                        .href("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap")
+                )
+        );
+    }
 
     @Override
     public ReactiveView render() {
@@ -18,7 +39,7 @@ public class Home implements ReactiveComponent {
                 div(it -> it.style(APP),
                         h1(it -> it.style(TITLE), Text.of("Obsession tasks")),
                         div(it -> it.style(SUBTITLE), Text.of("// manage active operations")),
-                        new Tasks(),
+                        new Tasks(tasks, task -> tasks.add(task), tasks.size() + 1),
                         new Corners(20, -2, true)
                 )
         );
