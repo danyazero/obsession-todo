@@ -1,7 +1,5 @@
 package ua.danyazero.obsession;
 
-import ua.danyazero.obsession.api.Load;
-import ua.danyazero.obsession.api.State;
 import ua.danyazero.obsession.api.Text;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
 import ua.danyazero.obsession.api.list.ReactiveList;
@@ -19,24 +17,22 @@ public class Tasks implements ReactiveComponent {
     ReactiveList<Task> tasks;
     Consumer<Task> create;
 
-    @State int counter;
-
-    public Tasks(ReactiveList<Task> tasks, Consumer<Task> create, int counter) {
+    public Tasks(ReactiveList<Task> tasks, Consumer<Task> create) {
         this.tasks = tasks;
         this.create = create;
-        this.counter = counter;
     }
 
     @Override
     public ReactiveView render() {
         return div(it -> it.style(ROOT),
-                new CreateTask(v -> create.accept(new Task(counter++, v, false))),
+                new CreateTask(task -> create.accept(task)),
                 div(it -> it.style(LIST),
                         tasks.each(Task::id, TaskRow::new)
                                 .empty(new EmptyTasks("// no active tasks. add one above."))
                 ),
                 div(it -> it.style(STATS),
-                        span(Text.of(tasks.count(it -> true) + " tasks"))
+                        span(Text.of(tasks.size() + " tasks")),
+                        span(Text.of(tasks.count(t -> t.isDone()) + " done"))
                 )
         );
     }

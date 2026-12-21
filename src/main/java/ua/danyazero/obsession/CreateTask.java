@@ -1,64 +1,58 @@
 package ua.danyazero.obsession;
 
-import ua.danyazero.obsession.api.Event;
 import ua.danyazero.obsession.api.State;
 import ua.danyazero.obsession.api.Text;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
-import ua.danyazero.obsession.api.dom.HTMLInputElement;
 import ua.danyazero.obsession.api.style.*;
 import ua.danyazero.obsession.api.view.ReactiveView;
 
 import java.util.function.Consumer;
 
+import static ua.danyazero.obsession.api.action.HandlerStatus.*;
 import static ua.danyazero.obsession.api.elements.ReactiveElements.*;
 import static ua.danyazero.obsession.api.style.Css.*;
 
 public class CreateTask implements ReactiveComponent {
 
-    Consumer<String> action;
+    Consumer<Task> action;
 
-    @State String draft;
+    @State String draft = "";
 
-    public CreateTask(Consumer<String> action) {
+    public CreateTask(Consumer<Task> action) {
         this.action = action;
     }
 
-    void update(Event<HTMLInputElement> e) {
-        draft = e.target.value;
-    }
-
-    void create() {
-        action.accept(draft);
+    void create(TasksService service) {
+        var text = draft;
         draft = "";
+        try {
+            action.accept(service.createTask(text));
+        } catch (Exception failure) {
+            draft = text;
+        }
     }
 
     @Override
     public ReactiveView render() {
-        return div(it -> it.style(ROW),
-                input(it -> it.style(FIELD).placeholder("Enter new task...").value(draft).onKeyUp(this::update)),
-                button(it -> it.style(BUTTON).onClick(this::create),
-                        span(Text.of("Add"))
-                )
+        return div(it -> it.style(COLUMN),
+                div(it -> it.style(ROW),
+                        new TextField(draft, "Enter new task..."),
+                        button(it -> it.style(BUTTON).disabled(isPending(this::create)).onClick(this::create),
+                                span(Text.of("Add"))
+                        )
+                ),
+                isFailed(this::create) ? div(it -> it.style(ERROR), Text.of("// " + errorOf(this::create))) : null
         );
     }
+
+    final Style COLUMN = s -> s
+            .display(Display.FLEX)
+            .flexDirection(FlexDirection.COLUMN)
+            .rowGap(px(8));
 
     final Style ROW = s -> s
             .display(Display.FLEX)
             .gap(px(10));
-
-    final Style FIELD = s -> s
-            .boxSizing(BoxSizing.BORDER_BOX)
-            .margin(px(0))
-            .flexGrow(1)
-            .padding(px(12), px(14))
-            .custom("background-color", "transparent")
-            .border(px(1), BorderStyle.SOLID, rgba(165, 201, 202, 0.4))
-            .color(hex("#a5c9ca"))
-            .fontFamily(CssWide.INHERIT)
-            .fontSize(px(14))
-            .custom("outline", "none")
-            .placeholder(st -> st.color(rgba(165, 201, 202, 0.4)))
-            .disabled(st -> st.opacity(0.5));
 
     final Style BUTTON = s -> s
             .boxSizing(BoxSizing.BORDER_BOX)
@@ -74,6 +68,11 @@ public class CreateTask implements ReactiveComponent {
             .textTransform(TextTransform.UPPERCASE)
             .whiteSpace(WhiteSpace.NOWRAP)
             .cursor(Cursor.POINTER)
-            .custom("outline", "none");
+            .custom("outline", "none")
+            .disabled(st -> st.opacity(0.5).cursor(Cursor.WAIT));
 
+    final Style ERROR = s -> s
+            .fontSize(px(12))
+            .color(hex("#ff4500"))
+            .custom("letter-spacing", "1px");
 }

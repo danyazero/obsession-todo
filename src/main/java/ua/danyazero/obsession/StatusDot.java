@@ -1,11 +1,10 @@
 package ua.danyazero.obsession;
 
-import ua.danyazero.obsession.api.action.BrowserHandler;
+import ua.danyazero.obsession.api.action.Handler;
+import ua.danyazero.obsession.api.action.ServerHandler;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
 import ua.danyazero.obsession.api.style.*;
 import ua.danyazero.obsession.api.view.ReactiveView;
-
-import java.util.function.Consumer;
 
 import static ua.danyazero.obsession.api.elements.ReactiveElements.div;
 import static ua.danyazero.obsession.api.style.Css.*;
@@ -13,9 +12,9 @@ import static ua.danyazero.obsession.api.style.Css.*;
 public class StatusDot implements ReactiveComponent {
 
     boolean status;
-    BrowserHandler action;
+    Handler action;
 
-    public StatusDot(boolean status, BrowserHandler action) {
+    public <A> StatusDot(boolean status, ServerHandler<A> action) {
         this.status = status;
         this.action = action;
     }

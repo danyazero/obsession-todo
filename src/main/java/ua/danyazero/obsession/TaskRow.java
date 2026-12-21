@@ -17,13 +17,28 @@ public class TaskRow implements ReactiveComponent {
         this.task = task;
     }
 
+    void toggle(TasksService service) {
+        var done = !task.get().isDone();
+        task.set(Task::isDone, done);
+        try {
+            service.setDone(task.get().id(), done);
+        } catch (Exception failure) {
+            task.set(Task::isDone, !done);
+        }
+    }
+
+    void removeTask(TasksService service) {
+        service.removeTask(task.get().id());
+        task.remove();
+    }
+
     @Override
     public ReactiveView render() {
         return div(it -> it.style(TASK),
-                new StatusDot(task.get().isDone(), () -> task.set(Task::isDone, !task.get().isDone())),
+                new StatusDot(task.get().isDone(), this::toggle),
                 div(it -> it.style(TITLE), Text.of(task.get().title())),
                 div(it -> it.style(ACTIONS),
-                        new ActionButton("del", () -> task.remove())
+                        new ActionButton("del", this::removeTask)
                 ),
                 new Corners(10, -1, false)
         );

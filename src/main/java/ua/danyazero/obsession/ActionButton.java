@@ -1,7 +1,8 @@
 package ua.danyazero.obsession;
 
 import ua.danyazero.obsession.api.Text;
-import ua.danyazero.obsession.api.action.BrowserHandler;
+import ua.danyazero.obsession.api.action.Handler;
+import ua.danyazero.obsession.api.action.ServerHandler;
 import ua.danyazero.obsession.api.component.ReactiveComponent;
 import ua.danyazero.obsession.api.style.*;
 import ua.danyazero.obsession.api.view.ReactiveView;
@@ -12,9 +13,9 @@ import static ua.danyazero.obsession.api.style.Css.*;
 public class ActionButton implements ReactiveComponent {
 
     String label;
-    BrowserHandler action;
+    Handler action;
 
-    public ActionButton(String label, BrowserHandler action) {
+    public <A> ActionButton(String label, ServerHandler<A> action) {
         this.label = label;
         this.action = action;
     }
