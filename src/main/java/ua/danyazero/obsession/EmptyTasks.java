@@ -8,20 +8,14 @@ import ua.danyazero.obsession.api.view.ReactiveView;
 import static ua.danyazero.obsession.api.elements.ReactiveElements.div;
 import static ua.danyazero.obsession.api.style.Css.*;
 
-public class EmptyTasks implements ReactiveComponent {
-
-    String message;
-
-    public EmptyTasks(String message) {
-        this.message = message;
-    }
+public record EmptyTasks(String message) implements ReactiveComponent {
 
     @Override
     public ReactiveView render() {
         return div(it -> it.style(EMPTY), Text.of(message));
     }
 
-    final Style EMPTY = s -> s
+    static final Style EMPTY = s -> s
             .boxSizing(BoxSizing.BORDER_BOX)
             .minHeight(px(40))
             .padding(px(30), px(0))

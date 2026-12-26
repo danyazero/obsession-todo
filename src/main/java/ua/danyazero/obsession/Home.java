@@ -39,7 +39,7 @@ public class Home implements ReactiveComponent {
                 div(it -> it.style(APP),
                         h1(it -> it.style(TITLE), Text.of("Obsession tasks")),
                         div(it -> it.style(SUBTITLE), Text.of("// manage active operations")),
-                        new Tasks(tasks, task -> tasks.add(task)),
+                        new Tasks(tasks, tasks::add),
                         new Corners(20, -2, true)
                 )
         );

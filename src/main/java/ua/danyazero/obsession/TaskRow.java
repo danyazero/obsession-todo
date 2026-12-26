@@ -9,13 +9,7 @@ import ua.danyazero.obsession.api.view.ReactiveView;
 import static ua.danyazero.obsession.api.elements.ReactiveElements.div;
 import static ua.danyazero.obsession.api.style.Css.*;
 
-public class TaskRow implements ReactiveComponent {
-
-    Ref<Task> task;
-
-    public TaskRow(Ref<Task> task) {
-        this.task = task;
-    }
+public record TaskRow(Ref<Task> task) implements ReactiveComponent {
 
     void toggle(TasksService service) {
         var done = !task.get().isDone();
@@ -44,7 +38,7 @@ public class TaskRow implements ReactiveComponent {
         );
     }
 
-    final Style TASK = s -> s
+    static final Style TASK = s -> s
             .group(Corners.CARD)
             .boxSizing(BoxSizing.BORDER_BOX)
             .position(Position.RELATIVE)
@@ -55,13 +49,13 @@ public class TaskRow implements ReactiveComponent {
             .border(px(1), BorderStyle.SOLID, rgba(165, 201, 202, 0.18))
             .hover(st -> st.borderColor(rgba(255, 69, 0, 0.5)));
 
-    final Style TITLE = s -> s
+    static final Style TITLE = s -> s
             .flexGrow(1)
             .fontSize(px(14))
             .custom("outline", "none")
             .custom("word-break", "break-all");
 
-    final Style ACTIONS = s -> s
+    static final Style ACTIONS = s -> s
             .display(Display.FLEX)
             .gap(px(10))
             .flexShrink(0);
